@@ -7,6 +7,8 @@ PHP の CMS（minc3）が、サムネイルの作成や画像の縮小に呼ぶ�
 
 受け口は次の 4 つ。ファイルは `multipart/form-data` の `file` の項目で送る。
 変換に成功すると、**PNG の本体**（`Content-Type: image/png`）を返す。
+画像は縮める前に、埋め込みの色のプロファイル（ICC）から sRGB へ変換し、出力にはプロファイルを付けない。
+プロファイルが壊れていて変換できないときは、プロファイルを捨てて続ける（標準エラーに `ICC profile ignored` を出す）。
 
 | 受け口 | 受けるもの | 引数（省略時の値） | すること |
 | --- | --- | --- | --- |
@@ -38,7 +40,7 @@ PHP の CMS（minc3）が、サムネイルの作成や画像の縮小に呼ぶ�
 
 待ち受けは `config/default.yaml` の `server`（既定は `127.0.0.1:3000`）。同じ機の CMS からだけ呼ぶ前提で、外には開けない。
 設定を変えるときは `config/local.yaml` を置く（[node-config](https://github.com/node-config/node-config) が重ねて読む。
-`config/` の中は `default.yaml` 以外を追跡しない）。
+`config/` の中は `default.yaml` と、sRGB のプロファイル `color/srgb.icc` 以外を追跡しない）。
 
 ```yaml
 config:
